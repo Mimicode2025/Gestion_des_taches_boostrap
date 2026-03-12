@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Inscription — TaskPro{% endblock %}
+
+{% block content %}
+<div class="min-h-[80vh] flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="w-full max-w-md">
+        
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold tracking-tight text-slate-800 flex items-center justify-center">
+                <i class="bi bi-person-plus text-primary-600 mr-3 text-4xl"></i>
+                Inscription
+            </h2>
+            <p class="mt-2 text-sm text-slate-500">
+                Créez votre compte pour commencer à gérer vos tâches
+            </p>
+        </div>
+
+        <div class="bg-white py-8 px-4 shadow-xl shadow-slate-200/50 rounded-2xl sm:px-10 border border-slate-100">
+            {% if erreur %}
+            <div class="mb-6 rounded-xl bg-rose-50 p-4 shadow-sm ring-1 ring-inset ring-rose-500/20">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="bi bi-exclamation-triangle-fill text-rose-500 text-lg"></i>
+                    </div>
+                    <div class="ml-3 mt-0.5">
+                        <p class="text-sm font-medium text-rose-800">{{ erreur }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <form method="POST" class="space-y-5">
+                {% csrf_token %}
+                
+                <style type="text/tailwindcss">
+                    .form-control {
+                        @apply block w-full rounded-xl border-0 py-2.5 px-4 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6 transition-shadow bg-slate-50/50 hover:bg-slate-50 focus:bg-white;
+                    }
+                    .form-label {
+                        @apply block text-sm font-medium leading-6 text-slate-800 mb-1.5;
+                    }
+                </style>
+
+                <div>
+                    <label for="username" class="form-label">Nom d'utilisateur</label>
+                    <div class="mt-1">
+                        <input type="text" name="username" id="username" class="form-control" required autofocus placeholder="Choisissez un pseudo">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <div class="mt-1">
+                        <input type="password" name="password" id="password" class="form-control" required placeholder="8 caractères minimum">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password2" class="form-label">Confirmer le mot de passe</label>
+                    <div class="mt-1">
+                        <input type="password" name="password2" id="password2" class="form-control" required placeholder="Répétez le mot de passe">
+                    </div>
+                </div>
+
+                <div class="pt-3">
+                    <button type="submit" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl shadow-lg shadow-primary-500/30 text-sm font-medium text-white bg-primary-600 hover:bg-primary-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-600 transition-all hover:-translate-y-0.5 group">
+                        <i class="bi bi-check2 mr-2 text-lg group-hover:scale-110 transition-transform"></i>
+                        Créer mon compte
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-8 relative">
+                <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div class="w-full border-t border-slate-200"></div>
+                </div>
+                <div class="relative flex justify-center text-sm font-medium leading-6">
+                    <span class="bg-white px-6 text-slate-500">Déjà inscrit(e) ?</span>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <a href="{% url 'login' %}" class="text-sm font-semibold text-primary-600 hover:text-primary-500 transition-colors">
+                    Se connecter <span aria-hidden="true">&rarr;</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

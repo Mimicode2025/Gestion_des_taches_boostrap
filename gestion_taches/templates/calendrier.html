@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Calendrier — TaskPro{% endblock %}
+
+{% block content %}
+<!-- Header Page -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800 tracking-tight flex items-center">
+            <i class="bi bi-calendar-week text-primary-500 mr-3"></i> Calendrier
+        </h1>
+        <p class="text-slate-500 text-sm mt-1">Gérez vos tâches selon leur échéance</p>
+    </div>
+    
+    <div class="flex flex-wrap items-center gap-2 bg-white p-1 rounded-xl shadow-sm border border-slate-100">
+        <a href="{% url 'calendrier' %}?offset={{ offset|add:"-1" }}" class="p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-800 rounded-lg transition-colors group" title="Semaine précédente">
+            <i class="bi bi-chevron-left group-hover:-translate-x-0.5 transition-transform"></i>
+        </a>
+        <div class="px-4 py-1.5 bg-slate-50 rounded-lg border border-slate-100/50">
+            <span class="text-sm font-semibold text-slate-700 tracking-wide">
+                {{ lundi|date:"d/m" }} <span class="text-slate-300 mx-1">—</span> {{ dimanche|date:"d/m/Y" }}
+            </span>
+        </div>
+        <a href="{% url 'calendrier' %}?offset={{ offset|add:"1" }}" class="p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-800 rounded-lg transition-colors group" title="Semaine suivante">
+            <i class="bi bi-chevron-right group-hover:translate-x-0.5 transition-transform"></i>
+        </a>
+        {% if offset != 0 %}
+        <div class="w-px h-6 bg-slate-200 mx-1"></div>
+        <a href="{% url 'calendrier' %}" class="px-3 py-1.5 text-sm font-medium text-primary-600 bg-primary-50 hover:bg-primary-100 rounded-lg transition-colors">
+            Aujourd'hui
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- CALENDAR GRID -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    {% load tz %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 divide-y md:divide-y-0 lg:divide-x divide-slate-100">
+        {% for jour in jours %}
+        {% now 'Y-m-d' as today_str %}
+        <div class="flex flex-col min-h-[160px] lg:min-h-[220px] transition-colors p-3 hover:bg-slate-50/50
+            {% if jour.date|date:'Y-m-d' == today_str %} bg-primary-50/30 ring-1 ring-inset ring-primary-500/20 {% endif %}">
+            
+            <div class="mb-3 pb-2 border-b border-slate-100">
+                <span class="text-xs font-medium uppercase tracking-wider text-slate-400 block mb-0.5">{{ jour.date|date:"l"|capfirst }}</span>
+                <span class="text-xl font-bold {% if jour.date|date:'Y-m-d' == today_str %} text-primary-600 {% else %} text-slate-700 {% endif %}">
+                    {{ jour.date|date:"d" }}
+                </span>
+            </div>
+
+            <div class="flex-1 flex flex-col gap-2 overflow-y-auto pr-1">
+                {% for t in jour.taches %}
+                <div class="p-2 rounded-lg border-l-4 group cursor-pointer transition-all hover:-translate-y-0.5 hover:shadow-sm
+                    {% if t.statut == 'en_attente' %} bg-amber-50 border-amber-500 hover:bg-amber-100
+                    {% elif t.statut == 'en_cours' %} bg-blue-50 border-blue-500 hover:bg-blue-100
+                    {% elif t.statut == 'termine' %} bg-emerald-50 border-emerald-500 hover:bg-emerald-100
+                    {% endif %}">
+                    <p class="text-sm font-medium leading-tight text-slate-800 line-clamp-2 mb-1 group-hover:text-slate-900">{{ t.titre }}</p>
+                    <div class="text-[10px] font-semibold uppercase tracking-wide
+                        {% if t.statut == 'en_attente' %} text-amber-700
+                        {% elif t.statut == 'en_cours' %} text-blue-700
+                        {% elif t.statut == 'termine' %} text-emerald-700
+                        {% endif %}">
+                        {{ t.get_statut_display }}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="mt-4 flex flex-col items-center justify-center text-slate-300 opacity-50 h-full">
+                    <i class="bi bi-dash-lg text-xl"></i>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

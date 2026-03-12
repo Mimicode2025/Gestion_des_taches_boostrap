@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion des Tâches{% endblock %}</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap Icons for easy icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN for quick integration as requested) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa',
+                            500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom scrollbar and animations */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; opacity: 0; transform: translateY(10px); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+        
+        [x-cloak] { display: none !important; }
+    </style>
+    
+    <!-- Alpine.js for lightweight interactions (mobile menu, modals) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex" x-data="{ sidebarOpen: false }">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div x-show="sidebarOpen" x-transition.opacity 
+         class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"
+         @click="sidebarOpen = false" x-cloak></div>
+
+    <!-- SIDEBAR -->
+    <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+           class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-white transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:block shadow-xl flex flex-col justify-between" x-cloak>
+        
+        <div class="flex-1 flex flex-col">
+            <!-- Brand -->
+            <div class="h-16 flex items-center px-6 border-b border-slate-800 bg-slate-900/50 shrink-0">
+                <i class="bi bi-check2-square text-primary-500 text-2xl mr-3"></i>
+                <span class="text-xl font-bold tracking-tight text-white">TaskPro</span>
+                <button @click="sidebarOpen = false" class="ml-auto lg:hidden text-slate-400 hover:text-white">
+                    <i class="bi bi-x-lg text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="p-4 space-y-1 mt-2 flex-1 overflow-y-auto">
+                {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'dashboard' %}bg-primary-600 text-white shadow-md shadow-primary-500/20{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                    <i class="bi bi-speedometer2 text-lg w-6 text-center mr-3 {% if request.resolver_match.url_name == 'dashboard' %}text-primary-200{% else %}text-slate-400{% endif %}"></i>
+                    <span class="font-medium">Tableau de bord</span>
+                </a>
+                
+                <a href="{% url 'liste_taches' %}" class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'liste_taches' %}bg-primary-600 text-white shadow-md shadow-primary-500/20{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                    <i class="bi bi-card-checklist text-lg w-6 text-center mr-3 {% if request.resolver_match.url_name == 'liste_taches' %}text-primary-200{% else %}text-slate-400{% endif %}"></i>
+                    <span class="font-medium">Mes tâches</span>
+                </a>
+                
+                <a href="{% url 'ajouter_tache' %}" class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'ajouter_tache' %}bg-primary-600 text-white shadow-md shadow-primary-500/20{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                    <i class="bi bi-plus-circle text-lg w-6 text-center mr-3 {% if request.resolver_match.url_name == 'ajouter_tache' %}text-primary-200{% else %}text-slate-400{% endif %}"></i>
+                    <span class="font-medium">Nouvelle tâche</span>
+                </a>
+                
+                <a href="{% url 'calendrier' %}" class="flex items-center px-4 py-3 rounded-xl transition-all duration-200 {% if request.resolver_match.url_name == 'calendrier' %}bg-primary-600 text-white shadow-md shadow-primary-500/20{% else %}text-slate-300 hover:bg-slate-800 hover:text-white{% endif %}">
+                    <i class="bi bi-calendar-event text-lg w-6 text-center mr-3 {% if request.resolver_match.url_name == 'calendrier' %}text-primary-200{% else %}text-slate-400{% endif %}"></i>
+                    <span class="font-medium">Calendrier</span>
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <!-- User Info & Logout -->
+        <div class="p-4 border-t border-slate-800 shrink-0">
+            {% if user.is_authenticated %}
+            <div class="flex items-center mb-4 px-4">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-primary-500 to-indigo-500 flex items-center justify-center text-white font-bold text-sm shadow-sm ring-2 ring-slate-800">
+                    {{ user.username|make_list|first|upper }}
+                </div>
+                <div class="ml-3 flex-1 overflow-hidden">
+                    <p class="text-sm font-medium text-white truncate">{{ user.username }}</p>
+                    <p class="text-xs text-slate-400 truncate">Connecté</p>
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="flex items-center px-4 py-2.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors duration-200 w-full group">
+                <i class="bi bi-box-arrow-left text-lg w-6 text-center mr-3 group-hover:-translate-x-1 transition-transform"></i>
+                <span class="font-medium">Déconnexion</span>
+            </a>
+            {% else %}
+            <div class="space-y-2">
+                <a href="{% url 'login' %}" class="flex items-center justify-center px-4 py-2.5 rounded-xl bg-slate-800 text-white hover:bg-slate-700 transition-colors w-full font-medium">
+                    Connexion
+                </a>
+                <a href="{% url 'register' %}" class="flex items-center justify-center px-4 py-2.5 rounded-xl bg-primary-600 text-white hover:bg-primary-500 transition-colors w-full font-medium shadow-lg shadow-primary-500/25">
+                    Inscription
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50 relative">
+        
+        <!-- Mobile Header Bar -->
+        <header class="bg-white shadow-sm border-b border-slate-200 lg:hidden h-16 flex items-center px-4 justify-between shrink-0 sticky top-0 z-30">
+            <div class="flex items-center">
+                <button @click="sidebarOpen = true" class="text-slate-500 hover:text-slate-700 focus:outline-none p-2 rounded-lg hover:bg-slate-100 transition-colors">
+                    <i class="bi bi-list text-2xl"></i>
+                </button>
+                <span class="ml-3 font-bold text-lg text-slate-800 tracking-tight">TaskPro</span>
+            </div>
+            {% if user.is_authenticated %}
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-primary-500 to-indigo-500 flex items-center justify-center text-white font-bold text-sm shadow-sm ring-2 ring-white">
+                {{ user.username|make_list|first|upper }}
+            </div>
+            {% endif %}
+        </header>
+
+        <!-- MAIN SCROLLABLE AREA -->
+        <main class="flex-1 overflow-y-auto w-full">
+            <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto pb-24">
+                
+                <!-- Messages Django with Alpine.js -->
+                {% if messages %}
+                <div class="mb-6 space-y-3">
+                    {% for message in messages %}
+                    <div x-data="{ show: true }" x-show="show" x-transition.opacity
+                         class="p-4 rounded-xl border flex items-start shadow-sm
+                        {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
+                        {% elif message.tags == 'error' %}bg-rose-50 border-rose-200 text-rose-800
+                        {% elif message.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-800
+                        {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}"
+                         role="alert">
+                        
+                        <div class="mr-3 mt-0.5">
+                            {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill text-emerald-500 text-xl"></i>
+                            {% elif message.tags == 'error' %}<i class="bi bi-exclamation-triangle-fill text-rose-500 text-xl"></i>
+                            {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-circle-fill text-amber-500 text-xl"></i>
+                            {% else %}<i class="bi bi-info-circle-fill text-blue-500 text-xl"></i>{% endif %}
+                        </div>
+                        <div class="flex-1 text-sm font-medium pt-0.5">
+                            {{ message }}
+                        </div>
+                        <button @click="show = false" class="ml-3 text-current opacity-50 hover:opacity-100 transition-opacity focus:outline-none p-1 rounded-md hover:bg-black/5">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Content Block -->
+                <div class="fade-in" style="animation-delay: 0.1s;">
+                    {% block content %}{% endblock %}
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Extra JS -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

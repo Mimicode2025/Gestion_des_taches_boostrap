@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Ajouter une tâche — TaskPro{% endblock %}
+
+{% block content %}
+<div class="flex items-center mb-8 gap-4">
+    <a href="{% url 'liste_taches' %}" class="w-10 h-10 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-white shadow-sm border border-slate-200 transition-all bg-slate-50">
+        <i class="bi bi-arrow-left text-lg"></i>
+    </a>
+    <div>
+        <h1 class="text-2xl font-bold text-slate-800 tracking-tight flex items-center">
+            <i class="bi bi-plus-circle text-primary-500 mr-3"></i> Ajouter une tâche
+        </h1>
+        <p class="text-slate-500 text-sm mt-1">Créez une nouvelle tâche à accomplir</p>
+    </div>
+</div>
+
+<div class="max-w-2xl bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8">
+    <form method="POST" class="space-y-6" novalidate>
+        {% csrf_token %}
+        
+        <style type="text/tailwindcss">
+            .django-form-group label {
+                @apply block text-sm font-semibold leading-6 text-slate-800 mb-1.5;
+            }
+            .django-form-group input:not([type="checkbox"]):not([type="radio"]), 
+            .django-form-group select, 
+            .django-form-group textarea {
+                @apply block w-full rounded-xl border-0 py-2.5 px-4 text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6 transition-shadow bg-slate-50/50 hover:bg-slate-50 focus:bg-white;
+            }
+            .django-form-group textarea {
+                @apply min-h-[120px] resize-y;
+            }
+            .django-form-group input[type="date"] {
+                @apply text-slate-700;
+            }
+            .django-form-group input[type="file"] {
+                @apply p-1.5 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100;
+            }
+        </style>
+
+        {% if form.non_field_errors %}
+        <div class="rounded-xl bg-rose-50 p-4 shadow-sm ring-1 ring-inset ring-rose-500/20 mb-6">
+            <div class="flex">
+                <i class="bi bi-exclamation-triangle-fill text-rose-500 text-lg mr-3"></i>
+                <div class="text-sm text-rose-800 font-medium pt-0.5">{{ form.non_field_errors.0 }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+            {% for field in form %}
+            <div class="django-form-group {% if field.name == 'titre' or field.name == 'description' %}sm:col-span-2{% endif %}">
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                    {% if field.field.required %}<span class="text-rose-500">*</span>{% endif %}
+                </label>
+                <div class="mt-1">
+                    {{ field }}
+                </div>
+                {% if field.help_text %}
+                <p class="mt-1.5 text-xs text-slate-500">{{ field.help_text }}</p>
+                {% endif %}
+                {% if field.errors %}
+                <p class="mt-1.5 text-sm font-medium text-rose-600 flex items-center">
+                    <i class="bi bi-exclamation-circle mr-1.5"></i> {{ field.errors.0 }}
+                </p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="pt-6 mt-6 flex items-center justify-end gap-x-4 border-t border-slate-100">
+            <a href="{% url 'liste_taches' %}" class="text-sm font-semibold leading-6 text-slate-600 hover:text-slate-900 bg-white px-4 py-2.5 rounded-xl hover:bg-slate-50 transition-colors">
+                Annuler
+            </a>
+            <button type="submit" class="inline-flex items-center px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl transition-all shadow-lg shadow-primary-500/30">
+                <i class="bi bi-check-lg mr-2 text-lg"></i>
+                Enregistrer la tâche
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
